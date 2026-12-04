@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cloud Cost Optimization Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <h1>Cloud Cost Optimization Dashboard</h1>
+    <section id="userConfigBox">
+        <h2>User Connection &amp; Storage</h2>
+        <p>Try with <strong>Local Browser Storage</strong> (no setup, no card needed) or connect your <strong>Backend / DB</strong>.</p>
+        <label>Storage Mode :
+            <select id="storageMode">
+                <option value="local">Local Storage (Browser / Sample Data)</option>
+                <option value="backend">Connected Backend / DB</option>
+            </select>
+        </label>
+        <label>Backend API Url : <input id="apiBaseUrl" type="text" placeholder="https://your-api.onrender.com" /></label>
+        <label>API Key (Owner / Viewer) : <input id="userApiKey" type="password" placeholder="Optional API Key" /></label>
+        <label>User DB Url : <input id="userDbUrl" type="text" placeholder="Optional DB connection string" /></label>
+        <button id="saveConfigBtn" type="button">Save connection</button>
+        <button id="loadSampleBtn" type="button">Load Sample Data</button>
+        <span id="configStatus"></span>
+    </section>
+    <div>
+        <label for="providerFilter">Cloud Provider : </label>
+        <select id="providerFilter">
+            <option value="">All Clouds</option>
+            <option value="aws">AWS</option>
+            <option value="azure">Azure</option>
+            <option value="gcp">GCP</option>
+        </select>
+        <button id="refreshBtn" type="button">refresh</button>
+        <button id="exportCsvBtn" type="button">Download CSV</button>
+        <span id="statusText"></span>
+    </div>
+    <h2>Summary</h2>
+    <div id="budgetAlert"></div>
+    <div id="summaryBox"></div>
+    <h2>Spend Charts and Graphs</h2>
+    <div id="chartsGrid">
+        <div class="chartCard">
+            <h3>Daily Spend Trend &amp; Anomalies ( USD )</h3>
+            <div class="chartWrap"><canvas id="dailySpendChart"></canvas></div>
+        </div>
+        <div class="chartCard">
+            <h3>Daily Spend by Cloud Provider</h3>
+            <div class="chartWrap"><canvas id="providerChart"></canvas></div>
+        </div>
+        <div class="chartCard">
+            <h3>Top Services by Spend ( USD )</h3>
+            <div class="chartWrap"><canvas id="serviceChart"></canvas></div>
+        </div>
+        <div class="chartCard">
+            <h3>Kubernetes Cost by Namespace ( USD )</h3>
+            <div class="chartWrap"><canvas id="k8sChart"></canvas></div>
+        </div>
+    </div>
+    <h2>Idle Resource Alerts</h2>
+    <ul id="idleList"></ul>
+    <h2>Spend Anomalies</h2>
+    <ul id="anomalyList"></ul>
+    <h2>Kubernetes Cost Summary</h2>
+    <div id="k8sBox"></div>
+    <h2>Rightsizing Recommendations</h2>
+    <div id="rightsizingSummary"></div>
+    <ul id="rightsizingList"></ul>
+    <h2>Cost Records</h2>
+    <div>
+        <label for="serviceFilter">Filter Service / Region : </label>
+        <input id="serviceFilter" type="text" placeholder="e.g. EC2, Storage, ap-south-1" />
+    </div>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Provider</th>
+                <th>Service</th>
+                <th>Region</th>
+                <th>Date</th>
+                <th>CPU %</th>
+                <th>Cost ( USD )</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+    </table>
+    <h2>Add Cost Record</h2>
+    <form id="addRecordForm">
+        <label>Provider :
+            <select id="recProvider">
+                <option value="aws">AWS</option>
+                <option value="azure">Azure</option>
+                <option value="gcp">GCP</option>
+            </select>
+        </label>
+        <label>Service : <input id="recService" type="text" required /></label>
+        <label>Region : <input id="recRegion" type="text" value="ap-south-1" /></label>
+        <label>Date : <input id="recDate" type="date" value="2026-11-02" required /></label>
+        <label>CPU % : <input id="recCpu" type="number" step="0.1" min="0" max="100" /></label>
+        <label>Cost ( USD ) : <input id="recCost" type="number" step="0.01" min="0" required /></label>
+        <button type="submit">Add Record</button>
+        <span id="formStatus"></span>
+    </form>
+    <script src="script.js"></script>
+</body>
+</html>

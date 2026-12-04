@@ -1,73 +1,15 @@
-# Python
+
+# Local Auto Git Push helper files
+/auto_git_push.py
+/.auto_git_push_config.json
+/.auto_git_push.log
+/setup-auto-git-push.ps1
+
+.venv/
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# Virtual environments
-venv/
-.venv/
-ENV/
-env.bak/
-venv.bak/
-
-# Environment Variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# FastAPI / Celery
-celerybeat-schedule
-celerybeat.pid
-
-# Next.js / Node
-node_modules/
-.pnp
-.pnp.js
-.next/
-out/
-build/
-.DS_Store
-*.pem
-
-# IDEs
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# Docker
-docker-compose.override.yml
-.docker/
-
-# Testing
 .pytest_cache/
-.coverage
-htmlcov/
-
-# Postgres
-postgres_data/
-
-# Redis
-redis_data/
+cost_data.db
+.env
+build/
+dist/
