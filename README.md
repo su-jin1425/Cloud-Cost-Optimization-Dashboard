@@ -14,7 +14,7 @@ graph TD
     User((User)) -->|HTTP / HTTPS| Frontend
 
     %% Frontend Subsystem
-    subgraph Frontend [Frontend Dashboard - HTML / CSS / Vanilla JS]
+    subgraph Frontend [Frontend Dashboard]
         UI[Dashboard UI & Chart.js]
         LocalMode[Browser LocalStorage Mode]
         UI <--> LocalMode
