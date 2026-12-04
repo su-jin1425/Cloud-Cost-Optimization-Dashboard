@@ -1,105 +1,124 @@
 # Cloud Cost Optimization Dashboard
 
-A scalable cloud cost optimization platform capable of monitoring, analyzing, forecasting, and optimizing cloud infrastructure costs across AWS, Azure, and Google Cloud.
+A lightweight, full-stack cloud cost optimization platform capable of ingesting, normalizing, monitoring, forecasting, and optimizing cloud infrastructure costs across AWS, Azure, Google Cloud, and Kubernetes.
+
+> **Live Demo:** Try it directly in your browser at [https://cloud-cost-optimization-dashboards.vercel.app/](https://cloud-cost-optimization-dashboards.vercel.app/) using Local Storage or by connecting your own backend/database.
 
 ## Architecture
 
-The system utilizes a distributed, service-oriented architecture incorporating FastAPI, Next.js, PostgreSQL, Redis, and Celery for background processing.
+The system utilizes a modular Python and Vanilla JS architecture powered by FastAPI (with a zero-dependency stdlib HTTP server fallback), Chart.js, SQLAlchemy/Alembic, and dual SQLite/PostgreSQL persistence.
 
 ```mermaid
 graph TD
     %% Define User / Client
-    User((User)) -->|HTTPS| Proxy[Nginx / API Gateway]
+    User((User)) -->|HTTP / HTTPS| Frontend
 
     %% Frontend Subsystem
-    subgraph Frontend [Frontend Dashboard]
-        UI[Next.js React UI]
-        State[Zustand State Management]
-        UI --> State
+    subgraph Frontend [Frontend Dashboard - HTML / CSS / Vanilla JS]
+        UI[Dashboard UI & Chart.js]
+        LocalMode[Browser LocalStorage Mode]
+        UI <--> LocalMode
     end
 
     %% API Routing
-    Proxy -->|API Routes| Backend
-    Proxy -->|UI Routes| UI
+    UI -->|REST API / CSV Export| API
 
     %% Backend Services Subsystem
-    subgraph Backend [Backend API & Services - FastAPI]
-        Gateway[API Router & Auth]
-        Gateway --> CostService[Cost Analytics Service]
-        Gateway --> OptService[Optimization Intelligence]
-        Gateway --> ForecastService[Forecasting Service]
-        Gateway --> K8sService[Kubernetes Cost Service]
-        Gateway --> MonitorService[Monitoring API]
+    subgraph API [Backend API & Core Engine - FastAPI]
+        Gateway[API Router & Owner Key Auth]
+        Gateway --> Loader[Multi-Cloud Normalizer & Loader]
+        Gateway --> OptService[Idle & Rightsizing Optimizer]
+        Gateway --> ForecastService[30-Day Forecaster & Anomaly Detector]
+        Gateway --> K8sService[Kubernetes Cost Analyzer]
+        Gateway --> Metrics[Health & Prometheus /metrics]
     end
 
-    %% Async & Task Queue Subsystem
-    subgraph Async [Background Processing]
-        Worker[Celery Workers]
-        RedisQueue[(Redis Message Broker)]
-        Scheduler[Celery Beat]
+    %% Background / Sync Subsystem
+    subgraph Sync [Sync & Migrations]
+        Worker[Sync Worker Job]
+        Alembic[Alembic Schema Migrations]
     end
 
     %% Data Subsystem
-    subgraph Data [Persistence Layer]
-        DB[(PostgreSQL)]
-        Cache[(Redis Cache)]
+    subgraph Data [Persistence Layer - SQLAlchemy]
+        SQLite[(SQLite - Default Local DB)]
+        Postgres[(PostgreSQL - Production / BYO DB)]
     end
 
-    %% External Integrations
-    subgraph Cloud [Cloud Providers]
-        AWS[AWS Cost APIs]
-        Azure[Azure Cost APIs]
-        GCP[GCP Billing APIs]
+    %% Data Sources
+    subgraph Sources [Billing & Telemetry Sources]
+        AWS[AWS CUR JSON]
+        Azure[Azure Cost JSON]
+        GCP[GCP Billing JSON]
+        K8s[K8s Pod Cost JSON]
     end
 
-    %% Monitoring
-    subgraph Observability [Monitoring & Metrics]
-        Prometheus[Prometheus]
-        Grafana[Grafana]
+    %% Observability
+    subgraph Observability [Monitoring]
+        Prometheus[Prometheus Scraper]
     end
 
     %% Internal Connections
-    Backend --> RedisQueue
-    RedisQueue <--> Worker
-    Scheduler --> RedisQueue
+    Loader --> AWS
+    Loader --> Azure
+    Loader --> GCP
+    K8sService --> K8s
 
-    Backend --> DB
-    Worker --> DB
-    Backend --> Cache
+    Gateway --> SQLite
+    Gateway --> Postgres
+    Worker --> Loader
+    Worker --> SQLite
+    Worker --> Postgres
+    Alembic -.-> SQLite
+    Alembic -.-> Postgres
 
-    Worker -->|Fetch Data| AWS
-    Worker -->|Fetch Data| Azure
-    Worker -->|Fetch Data| GCP
+    Metrics -.->|Scrape /metrics| Prometheus
 
-    Backend -.->|Expose /metrics| Prometheus
-    Prometheus --> Grafana
 ```
 
 ## Features
 
-- **Multi-Cloud Cost Monitoring:** Unified dashboard for AWS, Azure, and GCP costs.
-- **AI-Powered Optimization:** Idle resource detection, rightsizing recommendations.
-- **Kubernetes Cost Visibility:** Namespace and Pod-level cost allocation.
-- **Forecasting & Anomaly Detection:** Predictive spend analysis using Prophet and Scikit-learn.
-- **Enterprise-Ready:** Role-based access control, distributed processing, and structured logging.
+* **Multi-Cloud Cost Normalization:** Unified ingestion and normalization for AWS CUR, Azure Cost Management, and GCP Billing records into a standardized schema.
+* **Idle & Rightsizing Optimization:** Automated detection of underutilized resources (`< 10%` CPU default) and instance downsizing recommendations (`< 25%` CPU default) with estimated 30-day savings.
+* **Kubernetes Cost Visibility:** Namespace and Pod-level cost breakdown across clusters (`cpu_cores`, `memory_gb`, and daily spend).
+* **Forecasting, Budgets & Anomaly Detection:** 30-day projected spend calculation, monthly budget threshold alerts (`ok`, `warning`, `exceeded`), and daily spend spike detection (`> 1.5x` average).
+* **Dual Storage & Zero-Setup Mode:** Supports Browser `localStorage` out of the box (no backend required), local SQLite (`cost_data.db`), or bring-your-own PostgreSQL via `DATABASE_URL` or the `X-User-Db-Url` header.
+* **Observability & Export:** Built-in Prometheus-compatible `/metrics` endpoint, `/health` probes, Owner API key write protection, and one-click `/api/export.csv` downloads.
 
 ## Local Deployment
 
-1. Set up the `.env` file (refer to the examples in the codebase).
-2. Start the services using Docker Compose:
+1. Copy `.env.example` to `.env` and adjust thresholds or ports as needed:
+
+```bash
+cp .env.example .env
+
+```
+
+2. Start the FastAPI server using Docker Compose:
 
 ```bash
 docker-compose up --build
+
 ```
 
-3. Run database migrations:
+3. *(Optional)* Run Alembic database migrations:
 
 ```bash
-docker-compose exec backend alembic upgrade head
+docker-compose exec dashboard alembic upgrade head
+
 ```
 
-4. Access the UI at `http://localhost:3000` and API docs at `http://localhost:8000/docs`.
+4. Access the API & interactive Swagger docs at `http://localhost:8050/docs`, or open `frontend/index.html` (or run `python dashboard/server.py` to serve both the UI and API together at `http://127.0.0.1:8050`).
+
+### Running Tests
+
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+
+```
 
 ## Production Deployment
 
-Designed for Kubernetes deployment. Manifests are located in `infrastructure/kubernetes`.
+Designed for Kubernetes deployment with readiness/liveness probes configured against `/health` and Prometheus scraping on `/metrics`. Manifests (`Deployment`, `Service`, `ConfigMap`, and `Secret`) are located in `infrastructure/kubernetes`.
+
+
